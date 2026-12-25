@@ -23,18 +23,18 @@ function Backdrop() {
 type Lang = 'en' | 'zh'
 
 const COPY = {
-  en: {
-    title: 'About Sen',
-    paragraphs: [
-      "I'm Sen — a creative technologist living where code meets art. I spend my days around coding, creativity, playful interaction & design, and CG work. I love studying and combining skills across different fields — to create, and to explore more possibilities.",
-    ],
-  },
-  zh: {
-    title: 'About Sen',
-    paragraphs: [
-      '我是 Sen——一个游走在代码与艺术之间的创意技术人。我常年和 Coding、创意、有趣的交互 & 设计、CG 创作等打交道，喜欢研究并组合不同领域的技能，来创造并探索更多可能性。',
-    ],
-  },
+en: {
+title: 'Antonio Di Meo',
+paragraphs: [
+'Laureando in Economia Aziendale a Bacoli (NA), con formazione in risorse umane, sicurezza sul lavoro, Excel e strumenti di intelligenza artificiale. Preciso, organizzato e rapido nell’apprendimento.',
+],
+},
+zh: {
+title: 'Antonio Di Meo',
+paragraphs: [
+'Laureando in Economia Aziendale a Bacoli (NA), con formazione in risorse umane, sicurezza sul lavoro, Excel e strumenti di intelligenza artificiale. Preciso, organizzato e rapido nell’apprendimento.',
+],
+},
 }
 
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
@@ -170,12 +170,12 @@ export default function App() {
         <span className="hero-mark bl">+</span>
         <span className="hero-mark br">+</span>
         <div className="hero-meta hm-tl">
-          <span className="hm-name">Sen Zheng 郑越升</span>
-          <span>Creative Technologist</span>
-        </div>
-        <div className="hero-meta hm-tr">Portfolio — 2026</div>
-        <div className="hero-meta hm-bl">Code · Art · Play</div>
-        <div className="hero-meta hm-right">Based in Shenzhen</div>
+<span className="hm-name">Antonio Di Meo</span>
+<span>Laureando in Economia Aziendale</span>
+</div>
+<div className="hero-meta hm-tr">Portfolio 3D — 2026</div>
+<div className="hero-meta hm-bl">Amministrazione · HR · Excel · AI</div>
+<div className="hero-meta hm-right">Bacoli (NA)</div>
       </motion.div>
 
       {/* 全屏胶片噪点蒙层（multiply 混合） */}

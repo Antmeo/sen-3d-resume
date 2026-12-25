@@ -1,12 +1,39 @@
 import { Suspense, useMemo, useRef, useEffect, type MutableRefObject } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
+import { useGLTF, useTexture, Billboard } from '@react-three/drei'
 import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
+const STICKERS = [
+{ src: 'stickers/ecampus.png', position: [-0.62, 0.72, 0.35] },
+{ src: 'stickers/economia.png', position: [0.62, 0.72, 0.35] },
+{ src: 'stickers/google-ai.png', position: [-0.78, 0.28, 0.25] },
+{ src: 'stickers/excel.png', position: [0.78, 0.28, 0.25] },
+{ src: 'stickers/risorse-umane.png', position: [-0.72, -0.18, 0.3] },
+{ src: 'stickers/calcolatrice.png', position: [0.72, -0.18, 0.3] },
+{ src: 'stickers/grafico.png', position: [-0.48, -0.55, 0.35] },
+{ src: 'stickers/cartella.png', position: [0.48, -0.55, 0.35] },
+{ src: 'stickers/sicurezza.png', position: [0, 0.95, 0.2] },
+] as const
+
+function Stickers() {
+const textures = useTexture(STICKERS.map((s) => `${import.meta.env.BASE_URL}${s.src}`))
+return (
+<>
+{STICKERS.map((s, i) => (
+<Billboard key={s.src} position={s.position as unknown as [number, number, number]}>
+<mesh>
+<planeGeometry args={[0.18, 0.18]} />
+<meshBasicMaterial map={textures[i]} transparent />
+</mesh>
+</Billboard>
+))}
+</>
+)
+}
 
 // 聚焦锚点（glb 内 focus-* 空对象），顺序对应履历节点；名单是唯一真源，见 data/focusPoints.ts
 const POINTS = FOCUS_POINTS as readonly string[]
@@ -19,8 +46,8 @@ const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该�
 // 上下渐变背景球（包裹相机），两端颜色可调
 function GradientBackground() {
   // glb 相机视角很窄(~23°)，只看到渐变中间一条；陡度把可见窄带拉伸出完整过渡
-  const top = '#6f906f'
-  const bottom = '#dbd3b5'
+  const top = '#0b1f3a'
+  const bottom = '#123a6b'
   const steep = 1.4
 
   const uniforms = useMemo(
@@ -116,10 +143,10 @@ function Man2({
   dofBokehRef: MutableRefObject<number>
   dofRangeRef: MutableRefObject<number>
 }) {
-  const posX = 0
-  const posY = 0.4
+  const posX = -0.35
+  const posY = 0.15
   const posZ = -0.7
-  const scale = 2.25
+  const scale = 3.2
   const rotationY = 0
 
   // mobilePullback：移动端相机沿「焦点→相机」方向拉远的倍率（1 = 不变，1.2 = 远 20%）
@@ -457,6 +484,42 @@ function Man2({
         camera.updateProjectionMatrix()
       }
     }
+    // Telecamera Antonio: senza CameraAction nel GLB, scorrendo ci avviciniamo agli sticker.
+if (!glbCam && camera.isPerspectiveCamera) {
+const targets = [
+{ cam: [0, 1.0, 8.6], look: [0, 0.8, 0] },
+{ cam: [-1.4, 1.7, 7.2], look: [-1.8, 1.9, 0] },
+{ cam: [1.4, 1.7, 7.2], look: [1.8, 1.9, 0] },
+{ cam: [-1.6, 0.5, 7.2], look: [-2.0, 0.6, 0] },
+{ cam: [1.6, 0.5, 7.2], look: [2.0, 0.6, 0] },
+{ cam: [-1.4, -0.2, 7.4], look: [-1.8, 0.0, 0] },
+]
+const idx = THREE.MathUtils.clamp(s + 1, 0, targets.length - 1)
+const iA = Math.floor(idx)
+const iB = Math.min(iA + 1, targets.length - 1)
+const f = idx - iA
+const camTarget = new THREE.Vector3(
+THREE.MathUtils.lerp(targets[iA].cam[0], targets[iB].cam[0], f),
+THREE.MathUtils.lerp(targets[iA].cam[1], targets[iB].cam[1], f),
+THREE.MathUtils.lerp(targets[iA].cam[2], targets[iB].cam[2], f),
+)
+const lookTarget = new THREE.Vector3(
+THREE.MathUtils.lerp(targets[iA].look[0], targets[iB].look[0], f),
+THREE.MathUtils.lerp(targets[iA].look[1], targets[iB].look[1], f),
+THREE.MathUtils.lerp(targets[iA].look[2], targets[iB].look[2], f),
+)
+if (inWorks) {
+camTarget.set(0, 1.0, 8.8)
+lookTarget.set(0, 0.8, 0)
+}
+camera.position.lerp(camTarget, a)
+focusRef.current.lerp(lookTarget, a)
+camera.lookAt(focusRef.current)
+if (camera.fov !== 42) {
+camera.fov = 42
+camera.updateProjectionMatrix()
+}
+}
 
     // 4) 眼睛跟随（用当前激活相机做屏幕投影）；移动端 / 触屏则跳过
     if (!eye.enabled || eyes.length === 0 || isMobile.current) return
@@ -498,6 +561,7 @@ function Man2({
       scale={scale}
     >
       <primitive object={model} />
+      <Stickers />
     </group>
   )
 }
@@ -518,7 +582,7 @@ function Post2({
   const post = {
     bloomIntensity: 0.6,
     bloomThreshold: 0.82,
-    dof: true,
+    dof: false,
     startBokeh: 7.4,
     startRange: 2.0,
     focusBokeh: 11.0,
