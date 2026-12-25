@@ -16,7 +16,7 @@ const STICKERS = [
 { src: 'stickers/calcolatrice.png', position: [0.72, -0.18, 0.3] },
 { src: 'stickers/grafico.png', position: [-0.48, -0.55, 0.35] },
 { src: 'stickers/cartella.png', position: [0.48, -0.55, 0.35] },
-{ src: 'stickers/sicurezza.png', position: [0, 0.95, 0.2] },
+{ src: 'stickers/sicurezza.png', position: [0, 1.18, 0.2] },
 ] as const
 
 function Stickers() {
@@ -143,8 +143,8 @@ function Man2({
   dofBokehRef: MutableRefObject<number>
   dofRangeRef: MutableRefObject<number>
 }) {
-  const posX = -0.35
-  const posY = 0.15
+  const posX = 0
+  const posY = -0.25
   const posZ = -0.7
   const scale = 3.2
   const rotationY = 0
@@ -487,12 +487,12 @@ function Man2({
     // Telecamera Antonio: senza CameraAction nel GLB, scorrendo ci avviciniamo agli sticker.
 if (!glbCam && camera.isPerspectiveCamera) {
 const targets = [
-{ cam: [0, 1.0, 8.6], look: [0, 0.8, 0] },
-{ cam: [-1.4, 1.7, 7.2], look: [-1.8, 1.9, 0] },
-{ cam: [1.4, 1.7, 7.2], look: [1.8, 1.9, 0] },
-{ cam: [-1.6, 0.5, 7.2], look: [-2.0, 0.6, 0] },
-{ cam: [1.6, 0.5, 7.2], look: [2.0, 0.6, 0] },
-{ cam: [-1.4, -0.2, 7.4], look: [-1.8, 0.0, 0] },
+{ cam: [0, 0.8, 8.2], look: [0, 0.6, 0] },
+{ cam: [1.8, 1.9, 3.9], look: [2.0, 2.0, 0] },
+{ cam: [-1.8, 1.9, 3.9], look: [-2.0, 2.0, 0] },
+{ cam: [-2.5, -0.7, 3.1], look: [-2.7, -0.6, 0] },
+{ cam: [-2.2, 0.8, 3.9], look: [-2.4, 0.9, 0] },
+{ cam: [2.5, 0.6, 3.4], look: [2.7, 0.7, 0] },
 ]
 const idx = THREE.MathUtils.clamp(s + 1, 0, targets.length - 1)
 const iA = Math.floor(idx)
