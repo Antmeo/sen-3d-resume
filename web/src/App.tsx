@@ -174,7 +174,7 @@ export default function App() {
 <span>Laureando in Economia Aziendale</span>
 </div>
 <div className="hero-meta hm-tr">Portfolio 3D — 2026</div>
-<div className="hero-meta hm-bl">Amministrazione · HR · Excel · AI</div>
+<div className="hero-meta hm-bl">Amministrazione · HR · Excel · AI· Inglese B2 EF SET</div>
 <div className="hero-meta hm-right">Bacoli (NA)</div>
       </motion.div>
 
